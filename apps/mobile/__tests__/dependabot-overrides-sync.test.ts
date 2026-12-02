@@ -214,8 +214,11 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
   // with `all_versions_ignored` (issue #659). The override floor and the
   // lockfile must both clear the first patched version.
   const patchedFloors: Record<string, string> = {
-    // GHSA-6cv4-p8m7-4r25, GHSA-w4xr-hqv8-ch44, GHSA-6889-vf6x-f3g5, GHSA-j8rw-jp99-435v
-    'node-forge': '1.4.3',
+    // GHSA-6cv4-p8m7-4r25, GHSA-w4xr-hqv8-ch44, GHSA-6889-vf6x-f3g5, GHSA-j8rw-jp99-435v,
+    // GHSA-w73w-hhm4-q25p
+    'node-forge': '1.4.4',
+    // GHSA-37g9-w4hg-h9qr
+    ws: '8.23.0',
   };
 
   for (const [name, patched] of Object.entries(patchedFloors)) {
