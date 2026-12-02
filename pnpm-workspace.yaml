@@ -11,12 +11,18 @@ overrides:
   brace-expansion: '>=5.0.12'
   browserslist: '>=4.28.7'
   compression: '>=1.8.2'
+  # cross-spawn 7.0.x: GHSA-ghv9-86vm-4v8m (Critical), via eslint. Capped at ^7
+  # because cross-spawn 8 is ESM-only and requires Node >= 22.13.
+  'cross-spawn@>=7.0.0 <7.1.0': ^7.1.0
   form-data: '>=4.0.6'
-  'glob@>=9.0.0 <14.0.2': '>=14.0.2'
+  # glob <= 14.0.5: GHSA-qxr8-q827-836c (Moderate), via @expo/config.
+  'glob@>=9.0.0 <14.0.6': '>=14.0.6'
   handlebars: '>=4.7.10'
   js-yaml: '>=4.3.2'
   'lodash@>=4.0.0 <=4.17.23': '>=4.18.0'
-  'minimatch@>=9.0.0 <11.0.1': '>=11.0.1'
+  # minimatch <= 11.0.7: GHSA-cf2h-pxjq-68xw (High), GHSA-c859-jr93-m5j4 and
+  # GHSA-hqmv-qgp3-jx75 (Moderate), via typescript-eslint and eslint.
+  'minimatch@>=9.0.0 <11.0.8': '>=11.0.8'
   # metro < 0.83.8 depends on image-size 1.2.1 (GHSA-5p2g-fcmc-qvqq and
   # GHSA-w3rx-r6r6-pgpr, both High). metro 0.83.8 removed the image-size
   # dependency. @expo/metro 54.2.0 pins 0.83.3 exactly, so we pin the whole
@@ -39,14 +45,16 @@ overrides:
   'metro-transform-plugins@>=0.83.0 <0.83.8': 0.83.8
   'metro-transform-worker@>=0.83.0 <0.83.8': 0.83.8
   nanoid: '>=3.3.17 <4'
-  node-forge: '>=1.4.3'
+  node-forge: '>=1.4.4'
   postcss: '>=8.5.18'
   postcss-selector-parser: '>=7.1.6'
   shell-quote: '>=1.11.0'
   source-map-js: '>=1.2.2'
+  # terser < 5.51.3: GHSA-6jpm-p5cq-9q44 (Moderate), via metro-minify-terser.
+  'terser@>=5.0.0 <5.51.3': ^5.51.3
   tmp: '>=0.2.6'
   uuid: '>=11.1.1'
-  ws: '>=8.21.0'
+  ws: '>=8.23.0'
   # zod < 4.6.6: GHSA-mrhx-c7xc-m3w5 (High). The only consumer is @expo/cli
   # (zod ^3.25.76), and there is no v3 backport. @expo/cli only uses zod in its
   # dev-tools plugin schemas (z.object/string/enum/array/union/literal, .min,
