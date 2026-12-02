@@ -25,6 +25,12 @@ updates:
       - dependency-name: "brace-expansion"
       - dependency-name: "browserslist"
       - dependency-name: "compression"
+      # cross-spawn and terser: ignore only the vulnerable ranges that the
+      # pnpm overrides replace (same approach as metro/zod below), so newer
+      # patched releases stay eligible for security updates.
+      - dependency-name: "cross-spawn"
+        versions:
+          - ">= 7.0.0, < 7.1.0"
       - dependency-name: "form-data"
       # Dependabot evaluates `versions` against candidate *target* releases, not
       # the currently installed version. The glob/minimatch overrides force
@@ -34,7 +40,7 @@ updates:
       # test-exclude) stay eligible.
       - dependency-name: "glob"
         versions:
-          - ">= 14.0.2"
+          - ">= 14.0.6"
       - dependency-name: "handlebars"
       - dependency-name: "js-yaml"
       - dependency-name: "lodash"
@@ -88,13 +94,16 @@ updates:
           - ">= 0.83.0, < 0.83.8"
       - dependency-name: "minimatch"
         versions:
-          - ">= 11.0.1"
+          - ">= 11.0.8"
       - dependency-name: "nanoid"
       - dependency-name: "node-forge"
       - dependency-name: "postcss"
       - dependency-name: "postcss-selector-parser"
       - dependency-name: "shell-quote"
       - dependency-name: "source-map-js"
+      - dependency-name: "terser"
+        versions:
+          - ">= 5.0.0, < 5.51.3"
       - dependency-name: "tmp"
       - dependency-name: "uuid"
       - dependency-name: "ws"
