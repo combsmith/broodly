@@ -71,19 +71,19 @@ overrides:
 # (@expo/config 58 already has).
 # Re-evaluate when: `npm view deepmerge version` shows >= 4.3.2
 #
-# glob <= 14.0.5 has a medium-severity absolute-ignore bypass advisory
-# (GHSA-c6wh-w8c3-cv3g; patched in >= 14.0.6, no v7 backport). All >=9.x
-# consumers are overridden to >= 14.0.8; glob 7.2.3 only remains through
-# jest 29 (@jest/reporters) and babel-plugin-istanbul 6.1.1 -> test-exclude 6.0.0,
-# which runs `promisify(require('glob'))` at test-coverage time and breaks on
-# glob >= 14.
-# Re-evaluate when: apps/mobile upgrades jest / babel-plugin-istanbul to resolve
-# test-exclude >= 7.0.1 (which uses glob ^10.4.1).
+# glob <= 14.0.5 has a medium-severity absolute-ignore bypass advisory when
+# `root`/`cwd` contains `{...}` braces (GHSA-c6wh-w8c3-cv3g; patched in
+# >= 14.0.6, no v7 backport). All >= 9.x consumers are overridden to >= 14.0.8.
+# glob 7.2.3 remains only in build/codegen/test CLI dependencies that rely on
+# the v7 CommonJS callback API (`@jest/reporters@29.7.0`, `jest-config@29.7.0`,
+# `jest-runtime@29.7.0`, `test-exclude@6.0.0`, `@react-native/codegen@0.83.4`,
+# `react-native@0.83.4` CLI/codegen, `rimraf@2.7.1`, `rimraf@3.0.2`). None ship
+# in the mobile runtime bundle or evaluate security-sensitive absolute `ignore`
+# patterns under untrusted brace-containing `cwd`/`root` paths.
+# Re-evaluate when: Expo / React Native / Jest drop glob v7 consumers (e.g.
+# test-exclude >= 7.0.1, rimraf >= 4).
 audit:
   ignore:
     - GHSA-vfj7-8cjw-p6xm
     - GHSA-gcqx-w48m-w2h4
-    # GHSA-c6wh-w8c3-cv3g (glob <= 14.0.5 absolute-ignore bypass): ignored only for
-    # glob@7.2.3 used in the documented test chain (jest 29, babel-plugin-istanbul).
-    # All other packages receive glob >= 14.0.8 via the overrides above.
     - GHSA-c6wh-w8c3-cv3g
