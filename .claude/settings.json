@@ -1,0 +1,7 @@
+{
+  "autoCompactWindow": 400000,
+  "disableClaudeAiConnectors": true,
+  "enabledPlugins": {
+    "figma@claude-plugins-official": true
+  }
+}
