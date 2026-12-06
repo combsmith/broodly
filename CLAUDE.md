@@ -11,6 +11,7 @@ For comprehensive project guidelines (design system, components, Figma integrati
 - **Stack:** Expo + React Native + TypeScript + Gluestack UI v3 + NativeWind
 - **Backend:** Go (chi + gqlgen) on GCP
 - **Planning artifacts:** `_bmad-output/planning-artifacts/`
+- **Figma plugin setup:** `.claude/settings.json` enables `figma@claude-plugins-official` but does not install it, and Claude.ai connectors are disabled. Install it once with `claude plugin install figma@claude-plugins-official --scope project`, then run `/reload-plugins` or start a new session.
 
 ## Coding Standards
 
