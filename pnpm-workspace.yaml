@@ -11,12 +11,13 @@ overrides:
   brace-expansion: '>=5.0.12'
   browserslist: '>=4.28.7'
   compression: '>=1.8.2'
+  'cross-spawn@>=7.0.0 <7.1.2': '>=7.1.2 <8'
   form-data: '>=4.0.6'
-  'glob@>=9.0.0 <14.0.2': '>=14.0.2'
+  'glob@>=9.0.0 <=14.0.5': '>=14.0.8'
   handlebars: '>=4.7.10'
   js-yaml: '>=4.3.2'
   'lodash@>=4.0.0 <=4.17.23': '>=4.18.0'
-  'minimatch@>=9.0.0 <11.0.1': '>=11.0.1'
+  'minimatch@>=9.0.0 <11.0.10': '>=11.0.10'
   # metro < 0.83.8 depends on image-size 1.2.1 (GHSA-5p2g-fcmc-qvqq and
   # GHSA-w3rx-r6r6-pgpr, both High). metro 0.83.8 removed the image-size
   # dependency. @expo/metro 54.2.0 pins 0.83.3 exactly, so we pin the whole
@@ -39,14 +40,15 @@ overrides:
   'metro-transform-plugins@>=0.83.0 <0.83.8': 0.83.8
   'metro-transform-worker@>=0.83.0 <0.83.8': 0.83.8
   nanoid: '>=3.3.17 <4'
-  node-forge: '>=1.4.3'
+  node-forge: '>=1.4.4'
   postcss: '>=8.5.18'
   postcss-selector-parser: '>=7.1.6'
   shell-quote: '>=1.11.0'
   source-map-js: '>=1.2.2'
+  'terser@>=5.0.0 <5.51.3': '>=5.51.4'
   tmp: '>=0.2.6'
   uuid: '>=11.1.1'
-  ws: '>=8.21.0'
+  ws: '>=8.23.1'
   # zod < 4.6.6: GHSA-mrhx-c7xc-m3w5 (High). The only consumer is @expo/cli
   # (zod ^3.25.76), and there is no v3 backport. @expo/cli only uses zod in its
   # dev-tools plugin schemas (z.object/string/enum/array/union/literal, .min,
@@ -68,7 +70,20 @@ overrides:
 # Suppressed until deepmerge 4.3.2+ is published or Expo/Jest drop it
 # (@expo/config 58 already has).
 # Re-evaluate when: `npm view deepmerge version` shows >= 4.3.2
+#
+# glob <= 14.0.5 has a medium-severity absolute-ignore bypass advisory when
+# `root`/`cwd` contains `{...}` braces (GHSA-c6wh-w8c3-cv3g; patched in
+# >= 14.0.6, no v7 backport). All >= 9.x consumers are overridden to >= 14.0.8.
+# glob 7.2.3 remains only in build/codegen/test CLI dependencies that rely on
+# the v7 CommonJS callback API (`@jest/reporters@29.7.0`, `jest-config@29.7.0`,
+# `jest-runtime@29.7.0`, `test-exclude@6.0.0`, `@react-native/codegen@0.83.4`,
+# `react-native@0.83.4` CLI/codegen, `rimraf@2.7.1`, `rimraf@3.0.2`). None ship
+# in the mobile runtime bundle or evaluate security-sensitive absolute `ignore`
+# patterns under untrusted brace-containing `cwd`/`root` paths.
+# Re-evaluate when: Expo / React Native / Jest drop glob v7 consumers (e.g.
+# test-exclude >= 7.0.1, rimraf >= 4).
 audit:
   ignore:
     - GHSA-vfj7-8cjw-p6xm
     - GHSA-gcqx-w48m-w2h4
+    - GHSA-c6wh-w8c3-cv3g
