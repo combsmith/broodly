@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Test: the GCP APIs the CI image-push path depends on are enabled by Terraform,
-# and the push-api-image job verifies its credentials before building.
+# and the push-api-image job (ci.yml) and terraform job (terraform.yml, #698)
+# verify their credentials before doing any GCP work.
 #
 # Why this exists: Fleet Monitor issues #607 and #611 flagged
 # .github/workflows/ci.yml as degraded. Every push to main failed in the
@@ -135,6 +136,48 @@ done
 job_has_preflight_before_build "$CI_FILE" \
   && { echo "ok - push-api-image verifies GCP credentials before docker build"; pass_count=$((pass_count + 1)); } \
   || { echo "not ok - push-api-image lacks a 'gcloud auth print-access-token' preflight before docker build"; fail=1; }
+
+# --- Terraform workflow: same deferred-impersonation trap (issue #698). ------
+# Every terraform.yml run failed in `terraform init` with the iamcredentials
+# SERVICE_DISABLED error, because the auth step "succeeded" and so the PR
+# soft-fail guard on auth never fired. The job must mint a token before any
+# terraform command, gate every terraform command on that preflight, and
+# soft-fail the preflight only on pull_request (push to main must fail loudly).
+
+# terraform_preflight_check <workflow-file>
+# Prints one "ok"/"not ok" line per property and exits non-zero on any failure.
+terraform_preflight_check() {
+  python3 - "$1" <<'PY'
+import re, sys, yaml
+with open(sys.argv[1]) as fh:
+    wf = yaml.safe_load(fh)
+steps = wf["jobs"]["terraform"]["steps"]
+runs = [s.get("run", "") or "" for s in steps]
+pre = next((i for i, r in enumerate(runs) if "gcloud auth print-access-token" in r), None)
+tf = [i for i, r in enumerate(runs) if re.search(r"(^|\s)terraform\s", r)]
+ok = True
+def report(cond, msg):
+    global ok
+    print(("ok - " if cond else "not ok - ") + msg)
+    ok = ok and cond
+report(pre is not None and bool(tf) and pre < min(tf),
+       "terraform job verifies GCP credentials before the first terraform command")
+pre_id = steps[pre].get("id") if pre is not None else None
+report(bool(pre_id) and bool(tf) and all(
+           f"steps.{pre_id}.outcome == 'success'" in str(steps[i].get("if", "")) for i in tf),
+       "every terraform command is gated on the credential preflight succeeding")
+coe = str(steps[pre].get("continue-on-error", "")) if pre is not None else ""
+report("github.event_name == 'pull_request'" in coe,
+       "credential preflight soft-fails only on pull_request")
+sys.exit(0 if ok else 1)
+PY
+}
+
+TF_WORKFLOW="${REPO_ROOT}/.github/workflows/terraform.yml"
+if _tf_out="$(terraform_preflight_check "$TF_WORKFLOW")"; then _tf_rc=0; else _tf_rc=$?; fi
+echo "$_tf_out"
+pass_count=$((pass_count + $(grep -c '^ok - ' <<<"$_tf_out" || true)))
+[[ "$_tf_rc" -eq 0 ]] || fail=1
 
 echo "---"
 [[ "$fail" -eq 0 ]] \
