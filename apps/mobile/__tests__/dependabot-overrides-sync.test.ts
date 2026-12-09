@@ -218,7 +218,7 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
     // GHSA-w73w-hhm4-q25p
     'node-forge': '1.4.4',
     // GHSA-37g9-w4hg-h9qr
-    ws: '8.23.0',
+    ws: '8.23.1',
   };
 
   for (const [name, patched] of Object.entries(patchedFloors)) {
