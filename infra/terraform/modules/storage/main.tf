@@ -48,7 +48,7 @@ resource "google_storage_bucket" "media" {
 
 # Destination for media bucket usage/storage access logs. This bucket is the
 # log sink itself, so it does not log its own access (that would recurse).
-resource "google_storage_bucket" "access_logs" { # NOSONAR — terraform:S6258 confirmed safe: this is the access-log sink
+resource "google_storage_bucket" "access_logs" { # NOSONAR(terraform:S6258) this bucket is the access-log sink; logging to itself would recurse
   name     = "${var.bucket_name}-access-logs"
   project  = var.project_id
   location = var.region

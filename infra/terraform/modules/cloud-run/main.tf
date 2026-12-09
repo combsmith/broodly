@@ -80,7 +80,7 @@ resource "google_cloud_run_v2_service" "api" {
 # auth middleware (internal/auth/middleware.go). Cloud Run's built-in IAM
 # auth is bypassed because mobile/web clients send Bearer tokens directly.
 # Removing this binding would block all client traffic.
-resource "google_cloud_run_v2_service_iam_member" "public" { # NOSONAR — intentional, see comment above
+resource "google_cloud_run_v2_service_iam_member" "public" { # NOSONAR(terraform:S6404) public invoker is intentional; the API enforces Firebase auth (see comment above)
   count    = var.allow_unauthenticated ? 1 : 0
   project  = var.project_id
   location = var.region
