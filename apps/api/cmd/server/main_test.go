@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -36,4 +37,31 @@ func TestHealthEndpoint(t *testing.T) {
 	if w.Body.String() != expected {
 		t.Errorf("expected body %q, got %q", expected, w.Body.String())
 	}
+}
+
+func TestOpenDatabase_UnsetURLSkipsPool(t *testing.T) {
+	pool, err := openDatabase(context.Background(), "")
+	if err != nil {
+		t.Fatalf("openDatabase(\"\"): unexpected error: %v", err)
+	}
+	if pool != nil {
+		t.Error("openDatabase(\"\"): expected no pool when DATABASE_URL is unset")
+	}
+}
+
+func TestOpenDatabase_InvalidURLFails(t *testing.T) {
+	if _, err := openDatabase(context.Background(), "mysql://u:p@localhost/db"); err == nil {
+		t.Fatal("openDatabase: expected error for an invalid DATABASE_URL")
+	}
+}
+
+func TestOpenDatabase_PlainHostOpensLazily(t *testing.T) {
+	pool, err := openDatabase(context.Background(), "postgres://u:p@127.0.0.1:1/db?sslmode=disable")
+	if err != nil {
+		t.Fatalf("openDatabase: unexpected error: %v", err)
+	}
+	if pool == nil {
+		t.Fatal("openDatabase: expected a pool")
+	}
+	pool.Close()
 }

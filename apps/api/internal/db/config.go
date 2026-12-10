@@ -1,0 +1,107 @@
+// Package db builds the API's PostgreSQL connection pool from DATABASE_URL.
+//
+// Two URL shapes are supported:
+//
+//   - Cloud SQL via the Cloud SQL Go Connector. The URL carries the instance
+//     connection name instead of a host:
+//     postgres://user:<url-encoded password>@/dbname?instance=project:region:instance&ip_type=PRIVATE
+//     ip_type is PRIVATE (the default when absent) or PUBLIC.
+//   - A direct connection to an ordinary host (local PostgreSQL, CI test
+//     containers): postgres://user:pass@localhost:5432/dbname
+//
+// Errors produced here never contain the password or the full URL.
+package db
+
+import (
+	"errors"
+	"fmt"
+	"net/url"
+	"strings"
+)
+
+// IPType selects which Cloud SQL IP address the connector dials.
+type IPType string
+
+const (
+	// IPTypePrivate dials the instance's private (VPC) IP address.
+	IPTypePrivate IPType = "PRIVATE"
+	// IPTypePublic dials the instance's public IP address.
+	IPTypePublic IPType = "PUBLIC"
+)
+
+const (
+	paramInstance = "instance"
+	paramIPType   = "ip_type"
+)
+
+// Config is a parsed DATABASE_URL.
+type Config struct {
+	// Instance is the Cloud SQL instance connection name
+	// (project:region:instance). Empty means a direct connection.
+	Instance string
+	// IPType is the Cloud SQL IP type. Only meaningful when Instance is set.
+	IPType IPType
+	// DSN is the connection URL handed to pgx, with the connector-only
+	// parameters (instance, ip_type) removed. It contains the password and
+	// must never be logged.
+	DSN string
+}
+
+// UsesConnector reports whether connections go through the Cloud SQL Go Connector.
+func (c Config) UsesConnector() bool {
+	return c.Instance != ""
+}
+
+// ParseURL parses a DATABASE_URL. Returned errors are safe to log: they never
+// include the password or the URL itself.
+func ParseURL(raw string) (Config, error) {
+	if strings.TrimSpace(raw) == "" {
+		return Config{}, errors.New("db: DATABASE_URL is empty")
+	}
+
+	// url.Parse errors embed the input, so they are deliberately not wrapped.
+	u, err := url.Parse(raw)
+	if err != nil {
+		return Config{}, errors.New("db: DATABASE_URL is not a valid URL")
+	}
+	if u.Scheme != "postgres" && u.Scheme != "postgresql" {
+		return Config{}, errors.New(`db: DATABASE_URL must use the "postgres" or "postgresql" scheme`)
+	}
+
+	q, err := url.ParseQuery(u.RawQuery)
+	if err != nil {
+		return Config{}, errors.New("db: DATABASE_URL has a malformed query string")
+	}
+
+	ipType, err := parseIPType(q.Get(paramIPType))
+	if err != nil {
+		return Config{}, err
+	}
+
+	cfg := Config{IPType: ipType}
+	if q.Has(paramInstance) {
+		cfg.Instance = strings.TrimSpace(q.Get(paramInstance))
+		if cfg.Instance == "" {
+			return Config{}, errors.New("db: DATABASE_URL has an empty instance parameter")
+		}
+	}
+
+	q.Del(paramInstance)
+	q.Del(paramIPType)
+	u.RawQuery = q.Encode()
+	cfg.DSN = u.String()
+	return cfg, nil
+}
+
+func parseIPType(v string) (IPType, error) {
+	switch IPType(strings.ToUpper(strings.TrimSpace(v))) {
+	case "", IPTypePrivate:
+		return IPTypePrivate, nil
+	case IPTypePublic:
+		return IPTypePublic, nil
+	default:
+		// The value is not secret, but keep it out of the message anyway in
+		// case a mangled URL put something sensitive there.
+		return "", fmt.Errorf("db: DATABASE_URL ip_type must be %s or %s", IPTypePrivate, IPTypePublic)
+	}
+}
