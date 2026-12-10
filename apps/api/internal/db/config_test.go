@@ -83,6 +83,41 @@ func TestParseURL_PlainHostConnectsDirectly(t *testing.T) {
 	}
 }
 
+func TestParseURL_HostQueryParameterAsConnector(t *testing.T) {
+	raw := "postgres://broodly-app:s3cret@localhost/broodly?host=/cloudsql/" + testInstance + "&ip_type=PRIVATE"
+	cfg, err := ParseURL(raw)
+	if err != nil {
+		t.Fatalf("ParseURL: unexpected error: %v", err)
+	}
+	if cfg.Instance != testInstance {
+		t.Errorf("Instance = %q, want %q", cfg.Instance, testInstance)
+	}
+	if cfg.IPType != IPTypePrivate {
+		t.Errorf("IPType = %q, want %q", cfg.IPType, IPTypePrivate)
+	}
+	if !cfg.UsesConnector() {
+		t.Error("UsesConnector() = false, want true")
+	}
+	assertNoConnectorParams(t, cfg.DSN)
+}
+
+func TestParseURL_HostQueryParameterDefaultsToPrivateIP(t *testing.T) {
+	raw := "postgres://broodly-app:s3cret@localhost/broodly?host=/cloudsql/" + testInstance
+	cfg, err := ParseURL(raw)
+	if err != nil {
+		t.Fatalf("ParseURL: unexpected error: %v", err)
+	}
+	if cfg.Instance != testInstance {
+		t.Errorf("Instance = %q, want %q", cfg.Instance, testInstance)
+	}
+	if cfg.IPType != IPTypePrivate {
+		t.Errorf("IPType = %q, want default %q", cfg.IPType, IPTypePrivate)
+	}
+	if !cfg.UsesConnector() {
+		t.Error("UsesConnector() = false, want true")
+	}
+}
+
 func TestParseURL_BadIPTypeFails(t *testing.T) {
 	_, err := ParseURL("postgres://broodly-app:s3cret@/broodly?instance=" + testInstance + "&ip_type=PSC")
 	if err == nil {

@@ -86,6 +86,13 @@ func ParseURL(raw string) (Config, error) {
 		}
 	}
 
+	if cfg.Instance == "" && q.Has("host") {
+		host := strings.TrimSpace(q.Get("host"))
+		if strings.HasPrefix(host, "/cloudsql/") {
+			cfg.Instance = strings.TrimPrefix(host, "/cloudsql/")
+		}
+	}
+
 	q.Del(paramInstance)
 	q.Del(paramIPType)
 	u.RawQuery = q.Encode()
