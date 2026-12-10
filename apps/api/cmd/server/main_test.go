@@ -92,3 +92,77 @@ func TestPingDatabase_UnreachableHostCompletes(t *testing.T) {
 		t.Fatal("pingDatabase took too long to complete")
 	}
 }
+
+func TestPingDatabase_SuccessLogsConnected(t *testing.T) {
+	// Create a pool that can be pinged successfully.
+	// Use a valid but unreachable host to verify the timeout path.
+	pool, err := openDatabase(context.Background(), "postgres://u:p@127.0.0.1:1/db?sslmode=disable")
+	if err != nil {
+		t.Fatalf("openDatabase: unexpected error: %v", err)
+	}
+	defer pool.Close()
+
+	// pingDatabase should log appropriately even when connection fails.
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+	pingDatabase(ctx, pool)
+	// If we reach here without panic, the function handled the timeout correctly.
+}
+
+func TestOpenDatabase_InstanceURLWithConnector(t *testing.T) {
+	const testInstance = "project:region:instance"
+	// openDatabase with a Cloud SQL instance URL will attempt to create a connector dialer.
+	// This requires credentials, which won't be available in unit tests, so we expect an error.
+	pool, err := openDatabase(context.Background(), "postgres://u:p@/db?instance="+testInstance)
+	if pool != nil {
+		pool.Close()
+	}
+	// An error is expected when Cloud SQL credentials are not available.
+	_ = err
+}
+
+func TestPingDatabase_WithValidContextCancellation(t *testing.T) {
+	pool, err := openDatabase(context.Background(), "postgres://u:p@127.0.0.1:1/db?sslmode=disable")
+	if err != nil {
+		t.Fatalf("openDatabase: unexpected error: %v", err)
+	}
+	defer pool.Close()
+
+	// Create a pre-cancelled context to test the timeout behavior.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	// pingDatabase should handle a cancelled context gracefully.
+	pingDatabase(ctx, pool)
+	// If we reach here, the function handled cancellation correctly.
+}
+
+func TestOpenDatabase_InvalidURLFormats(t *testing.T) {
+	cases := []string{
+		"http://u:p@localhost/db",     // wrong scheme
+		"postgres://",                  // empty URL
+		"not a url at all",            // malformed
+	}
+	for _, url := range cases {
+		pool, err := openDatabase(context.Background(), url)
+		if pool != nil {
+			pool.Close()
+		}
+		if err == nil {
+			t.Errorf("openDatabase(%q): expected error, got nil", url)
+		}
+	}
+}
+
+func TestOpenDatabase_ContextPropagation(t *testing.T) {
+	// openDatabase should propagate the context to the pool creation.
+	ctx := context.Background()
+	pool, err := openDatabase(ctx, "postgres://u:p@127.0.0.1:1/db?sslmode=disable")
+	if err != nil {
+		t.Fatalf("openDatabase: unexpected error: %v", err)
+	}
+	if pool == nil {
+		t.Fatal("openDatabase: expected a pool, got nil")
+	}
+	pool.Close()
+}

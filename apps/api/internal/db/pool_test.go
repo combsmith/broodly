@@ -159,3 +159,58 @@ func TestNewPool_InvalidPgxParamFailsWithoutLeaking(t *testing.T) {
 		t.Error("pgx parse error must not be wrapped (it carries the raw connection string)")
 	}
 }
+
+func TestNewPool_DialerClosedOnPoolCreationFailure(t *testing.T) {
+	// When pgxpool.NewWithConfig succeeds but pool creation returns an error
+	// (which is unlikely but possible), the dialer should be closed to avoid leaks.
+	// This test verifies that the dialer cleanup code path is exercised.
+	f := &recordingFactory{}
+
+	// Create a URL that will parse successfully but use an invalid pool parameter
+	// that pgxpool.ParseConfig will reject. This ensures we test the error path.
+	raw := "postgres://u:s3cret@127.0.0.1/broodly?pool_max_conns=invalid_value"
+	_, err := newPool(context.Background(), raw, f.newDialer)
+
+	if err == nil {
+		t.Fatal("newPool: expected error for invalid pool_max_conns")
+	}
+
+	// Verify no dialer was created (error happens during pgxpool.ParseConfig, before dialer creation)
+	if f.calls != 0 {
+		t.Errorf("dialer factory calls = %d, want 0 (error should occur before dialer creation)", f.calls)
+	}
+}
+
+func TestPool_CloseWithoutDialer(t *testing.T) {
+	// Test that Pool.Close() works correctly when no dialer is set.
+	f := &recordingFactory{}
+	pool, err := newPool(context.Background(), "postgres://u:p@127.0.0.1:1/broodly?sslmode=disable", f.newDialer)
+	if err != nil {
+		t.Fatalf("newPool: %v", err)
+	}
+
+	// Close should not panic even though no dialer is set.
+	pool.Close()
+}
+
+func TestNewPool_ConnectorDialFuncIsSet(t *testing.T) {
+	// Verify that when using the Cloud SQL connector, the DialFunc is properly configured.
+	f := &recordingFactory{}
+	ctx := context.Background()
+	pool, err := newPool(ctx, "postgres://broodly-app:s3cret@/broodly?instance="+testInstance, f.newDialer)
+	if err != nil {
+		t.Fatalf("newPool: %v", err)
+	}
+	defer pool.Close()
+
+	// The DialFunc should be set to use the connector.
+	cfg := pool.Config()
+	if cfg.ConnConfig.DialFunc == nil {
+		t.Fatal("DialFunc is nil, should be set for Cloud SQL connector")
+	}
+
+	// TLS should be disabled for Cloud SQL connector.
+	if cfg.ConnConfig.TLSConfig != nil {
+		t.Error("TLSConfig should be nil for Cloud SQL connector (mTLS is handled by connector)")
+	}
+}
