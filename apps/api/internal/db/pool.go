@@ -88,5 +88,9 @@ func newCloudSQLDialer(ctx context.Context, ipType IPType) (Dialer, error) {
 	if ipType == IPTypePublic {
 		ipOpt = cloudsqlconn.WithPublicIP()
 	}
-	return cloudsqlconn.NewDialer(ctx, cloudsqlconn.WithDefaultDialOptions(ipOpt))
+	// Use context.Background() instead of the passed context. The connector manages
+	// its own certificate refresh lifecycle via background goroutines. If we pass a
+	// short-lived startup context that gets cancelled after initialization, it can
+	// interfere with these background operations and cause connection failures.
+	return cloudsqlconn.NewDialer(context.Background(), cloudsqlconn.WithDefaultDialOptions(ipOpt))
 }

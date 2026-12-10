@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -64,4 +65,30 @@ func TestOpenDatabase_PlainHostOpensLazily(t *testing.T) {
 		t.Fatal("openDatabase: expected a pool")
 	}
 	pool.Close()
+}
+
+func TestPingDatabase_UnreachableHostCompletes(t *testing.T) {
+	// pingDatabase should complete even if the database is unreachable, without
+	// blocking or failing the server startup. This tests that it handles connection
+	// failures gracefully.
+	pool, err := openDatabase(context.Background(), "postgres://u:p@127.0.0.1:1/db?sslmode=disable")
+	if err != nil {
+		t.Fatalf("openDatabase: unexpected error: %v", err)
+	}
+	defer pool.Close()
+
+	// pingDatabase should complete without panic, even with an unreachable host.
+	done := make(chan struct{})
+	go func() {
+		pingDatabase(context.Background(), pool)
+		close(done)
+	}()
+
+	// Wait with a timeout to ensure pingDatabase doesn't hang forever.
+	select {
+	case <-done:
+		// Success: pingDatabase completed
+	case <-time.After(5 * time.Second):
+		t.Fatal("pingDatabase took too long to complete")
+	}
 }
