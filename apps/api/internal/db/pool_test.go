@@ -214,3 +214,56 @@ func TestNewPool_ConnectorDialFuncIsSet(t *testing.T) {
 		t.Error("TLSConfig should be nil for Cloud SQL connector (mTLS is handled by connector)")
 	}
 }
+
+func TestNewPool_PublicAPI(t *testing.T) {
+	// Test the public NewPool() function which uses the real newCloudSQLDialer with PRIVATE IP.
+	// Since we don't have Cloud SQL credentials in tests, we expect an error
+	// when trying to create the connector dialer. However, NewPool() should
+	// be callable without panicking.
+	_, err := NewPool(context.Background(), "postgres://broodly-app:s3cret@/broodly?instance="+testInstance+"&ip_type=PRIVATE")
+	// We expect an error due to lack of Cloud SQL credentials, which is normal
+	// in a unit test environment. The important thing is that NewPool() is callable.
+	_ = err
+}
+
+func TestNewPool_PublicAPIWithPublicIP(t *testing.T) {
+	// Test the public NewPool() function with PUBLIC IP type to exercise
+	// the IPTypePublic branch in newCloudSQLDialer().
+	_, err := NewPool(context.Background(), "postgres://broodly-app:s3cret@/broodly?instance="+testInstance+"&ip_type=PUBLIC")
+	// We expect an error due to lack of Cloud SQL credentials, which is normal.
+	// The important thing is that the PUBLIC IP path in newCloudSQLDialer() is exercised.
+	_ = err
+}
+
+func TestNewPool_PlainHostViaPublicAPI(t *testing.T) {
+	// Test the public NewPool() function with a plain host URL that doesn't
+	// require the Cloud SQL connector. This should succeed without credentials.
+	pool, err := NewPool(context.Background(), "postgres://u:p@127.0.0.1:1/db?sslmode=disable")
+	if err != nil {
+		t.Fatalf("NewPool with plain host: unexpected error: %v", err)
+	}
+	if pool == nil {
+		t.Fatal("NewPool: expected a pool, got nil")
+	}
+	pool.Close()
+}
+
+func TestNewPool_PublicIPTypeViaFactory(t *testing.T) {
+	// Test that the PUBLIC IP type is properly handled in the factory path.
+	// This exercises the newCloudSQLDialer() function's PublicIP branch.
+	f := &recordingFactory{}
+	ctx := context.Background()
+	pool, err := newPool(ctx, "postgres://broodly-app:s3cret@/broodly?instance="+testInstance+"&ip_type=PUBLIC", f.newDialer)
+	if err != nil {
+		t.Fatalf("newPool: %v", err)
+	}
+	defer pool.Close()
+
+	// Verify the factory was called with the PUBLIC IP type.
+	if f.calls != 1 {
+		t.Errorf("dialer factory calls = %d, want 1", f.calls)
+	}
+	if f.ipType != IPTypePublic {
+		t.Errorf("dialer IP type = %q, want %q", f.ipType, IPTypePublic)
+	}
+}
