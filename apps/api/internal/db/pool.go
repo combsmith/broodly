@@ -59,7 +59,7 @@ func newPool(ctx context.Context, databaseURL string, newDialer dialerFactory) (
 
 	var dialer Dialer
 	if cfg.UsesConnector() {
-		dialer, err = newDialer(ctx, cfg.IPType)
+		dialer, err = newDialer(context.Background(), cfg.IPType)
 		if err != nil {
 			return nil, fmt.Errorf("db: create Cloud SQL connector dialer: %w", err)
 		}
@@ -83,14 +83,12 @@ func newPool(ctx context.Context, databaseURL string, newDialer dialerFactory) (
 	return &Pool{Pool: pool, dialer: dialer}, nil
 }
 
-func newCloudSQLDialer(ctx context.Context, ipType IPType) (Dialer, error) {
+func newCloudSQLDialer(_ context.Context, ipType IPType) (Dialer, error) {
 	ipOpt := cloudsqlconn.WithPrivateIP()
 	if ipType == IPTypePublic {
 		ipOpt = cloudsqlconn.WithPublicIP()
 	}
-	// Use context.Background() instead of the passed context. The connector manages
-	// its own certificate refresh lifecycle via background goroutines. If we pass a
-	// short-lived startup context that gets cancelled after initialization, it can
-	// interfere with these background operations and cause connection failures.
+	// The connector's background refresh goroutines live until Close, so they
+	// must not be tied to a (possibly short-lived) caller context.
 	return cloudsqlconn.NewDialer(context.Background(), cloudsqlconn.WithDefaultDialOptions(ipOpt))
 }
