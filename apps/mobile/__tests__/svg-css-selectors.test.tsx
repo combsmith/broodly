@@ -13,11 +13,11 @@ import { SvgCss } from 'react-native-svg/css';
 type JsonNode = {
   type: string;
   props: Record<string, unknown>;
-  children: JsonNode[] | null;
+  children: (JsonNode | string)[] | null;
 };
 
-function findByType(node: JsonNode | null, type: string): JsonNode | undefined {
-  if (node === null) return undefined;
+function findByType(node: JsonNode | string | null, type: string): JsonNode | undefined {
+  if (node === null || typeof node === 'string') return undefined;
   if (node.type === type) return node;
   for (const child of node.children ?? []) {
     const found = findByType(child, type);
