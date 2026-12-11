@@ -26,6 +26,7 @@ updates:
       - dependency-name: "browserslist"
       - dependency-name: "compression"
       - dependency-name: "cross-spawn"
+      - dependency-name: "css-what"
       - dependency-name: "form-data"
       # Dependabot evaluates `versions` against candidate *target* releases, not
       # the currently installed version. The glob/minimatch overrides force
