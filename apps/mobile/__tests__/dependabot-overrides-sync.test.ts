@@ -129,7 +129,13 @@ describe('Dependabot ignore list stays in sync with pnpm overrides', () => {
     // (security_update_not_possible / all_versions_ignored).
     // NOTE: This test compares package names only; version ranges are not validated.
     // Manually verify that override minimum versions stay at or above patched advisory thresholds.
-    const missing = [...overridePackages].filter((p) => !ignoredPackages.has(p)).sort();
+    // css-what is deliberately NOT ignored (issue #711: the advisory must not be
+    // placed on an ignore list); its override targets a patched version, so
+    // Dependabot has no all_versions_ignored failure to avoid.
+    const intentionallyNotIgnored = new Set(['css-what']);
+    const missing = [...overridePackages]
+      .filter((p) => !ignoredPackages.has(p) && !intentionallyNotIgnored.has(p))
+      .sort();
     expect(missing).toEqual([]);
   });
 
