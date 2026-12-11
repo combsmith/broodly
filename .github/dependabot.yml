@@ -26,11 +26,6 @@ updates:
       - dependency-name: "browserslist"
       - dependency-name: "compression"
       - dependency-name: "cross-spawn"
-      # Ignore only the vulnerable range (< 8.1.0) so patched releases stay
-      # eligible for future security updates.
-      - dependency-name: "css-what"
-        versions:
-          - "< 8.1.0"
       - dependency-name: "form-data"
       # Dependabot evaluates `versions` against candidate *target* releases, not
       # the currently installed version. The glob/minimatch overrides force
