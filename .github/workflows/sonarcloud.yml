@@ -20,12 +20,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - uses: actions/setup-go@4d34df0c2316fe8122ab82dc22947d607d393e91 # v5
+        with:
+          go-version: "1.26"
+          cache-dependency-path: go.work.sum
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Generate Go coverage report
+        working-directory: apps/api
+        run: go test ./... -race -coverprofile=coverage.out && go tool cover -func=coverage.out
       - name: Generate JS/TS coverage report
         working-directory: apps/mobile
         run: pnpm exec jest --coverage --coverageReporters=lcov --coverageDirectory=coverage
