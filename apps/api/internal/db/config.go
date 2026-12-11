@@ -103,6 +103,7 @@ func ParseURL(raw string) (Config, error) {
 			if !ipTypeExplicit {
 				cfg.IPType = IPTypePublic
 			}
+			q.Del("host")
 		}
 	}
 
