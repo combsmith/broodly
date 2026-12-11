@@ -220,18 +220,24 @@ func TestNewPool_PublicAPI(t *testing.T) {
 	// Since we don't have Cloud SQL credentials in tests, we expect an error
 	// when trying to create the connector dialer. However, NewPool() should
 	// be callable without panicking.
-	_, err := NewPool(context.Background(), "postgres://broodly-app:s3cret@/broodly?instance="+testInstance+"&ip_type=PRIVATE")
+	pool, err := NewPool(context.Background(), "postgres://broodly-app:s3cret@/broodly?instance="+testInstance+"&ip_type=PRIVATE")
 	// We expect an error due to lack of Cloud SQL credentials, which is normal
 	// in a unit test environment. The important thing is that NewPool() is callable.
+	if pool != nil {
+		t.Cleanup(pool.Close)
+	}
 	_ = err
 }
 
 func TestNewPool_PublicAPIWithPublicIP(t *testing.T) {
 	// Test the public NewPool() function with PUBLIC IP type to exercise
 	// the IPTypePublic branch in newCloudSQLDialer().
-	_, err := NewPool(context.Background(), "postgres://broodly-app:s3cret@/broodly?instance="+testInstance+"&ip_type=PUBLIC")
+	pool, err := NewPool(context.Background(), "postgres://broodly-app:s3cret@/broodly?instance="+testInstance+"&ip_type=PUBLIC")
 	// We expect an error due to lack of Cloud SQL credentials, which is normal.
 	// The important thing is that the PUBLIC IP path in newCloudSQLDialer() is exercised.
+	if pool != nil {
+		t.Cleanup(pool.Close)
+	}
 	_ = err
 }
 
@@ -265,5 +271,23 @@ func TestNewPool_PublicIPTypeViaFactory(t *testing.T) {
 	}
 	if f.ipType != IPTypePublic {
 		t.Errorf("dialer IP type = %q, want %q", f.ipType, IPTypePublic)
+	}
+}
+
+func TestNewPool_ConnectorPathSkipsHostDNS(t *testing.T) {
+	f := &recordingFactory{}
+	pool, err := newPool(context.Background(), "postgres://u:p@unused.invalid/db?instance="+testInstance, f.newDialer)
+	if err != nil {
+		t.Fatalf("newPool: %v", err)
+	}
+	defer pool.Close()
+
+	lookup := pool.Config().ConnConfig.LookupFunc
+	if lookup == nil {
+		t.Fatal("LookupFunc is nil, want a no-DNS resolver on the connector path")
+	}
+	got, err := lookup(context.Background(), "unused.invalid")
+	if err != nil || len(got) != 1 || got[0] != "unused.invalid" {
+		t.Errorf("LookupFunc = %v, %v; want passthrough without DNS", got, err)
 	}
 }

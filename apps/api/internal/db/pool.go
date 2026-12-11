@@ -32,6 +32,8 @@ type Pool struct {
 func (p *Pool) Close() {
 	p.Pool.Close()
 	if p.dialer != nil {
+		// Best-effort teardown: Close has no error return and the pool is
+		// already closed, so there is nothing useful to do with a failure.
 		_ = p.dialer.Close()
 	}
 }
@@ -69,6 +71,11 @@ func newPool(ctx context.Context, databaseURL string, newDialer dialerFactory) (
 		}
 		// The connector already encrypts the connection (mTLS to the instance),
 		// so pgx must not negotiate TLS on top of it or fall back to other hosts.
+		// pgx resolves the URL host before calling DialFunc; the host is
+		// unused on this path, so skip DNS so it can't fail the connection.
+		poolCfg.ConnConfig.LookupFunc = func(_ context.Context, host string) ([]string, error) {
+			return []string{host}, nil
+		}
 		poolCfg.ConnConfig.TLSConfig = nil
 		poolCfg.ConnConfig.Fallbacks = nil
 	}
@@ -76,6 +83,8 @@ func newPool(ctx context.Context, databaseURL string, newDialer dialerFactory) (
 	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
 	if err != nil {
 		if dialer != nil {
+			// Already returning the pool-creation error; a secondary close
+			// failure would only mask it.
 			_ = dialer.Close()
 		}
 		return nil, fmt.Errorf("db: create connection pool: %w", err)

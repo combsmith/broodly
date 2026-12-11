@@ -89,7 +89,10 @@ func ParseURL(raw string) (Config, error) {
 	if cfg.Instance == "" && q.Has("host") {
 		host := strings.TrimSpace(q.Get("host"))
 		if strings.HasPrefix(host, "/cloudsql/") {
-			cfg.Instance = strings.TrimPrefix(host, "/cloudsql/")
+			cfg.Instance = strings.TrimSpace(strings.TrimPrefix(host, "/cloudsql/"))
+			if cfg.Instance == "" {
+				return Config{}, errors.New("db: DATABASE_URL has an empty Cloud SQL instance in the host parameter")
+			}
 		}
 	}
 

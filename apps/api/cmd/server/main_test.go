@@ -139,9 +139,9 @@ func TestPingDatabase_WithValidContextCancellation(t *testing.T) {
 
 func TestOpenDatabase_InvalidURLFormats(t *testing.T) {
 	cases := []string{
-		"http://u:p@localhost/db",     // wrong scheme
-		"postgres://",                  // empty URL
-		"not a url at all",            // malformed
+		"http://u:p@localhost/db", // wrong scheme
+		"postgres://",             // empty URL
+		"not a url at all",        // malformed
 	}
 	for _, url := range cases {
 		pool, err := openDatabase(context.Background(), url)

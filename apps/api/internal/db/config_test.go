@@ -203,3 +203,9 @@ func assertNoSecret(t *testing.T, err error, secret string) {
 		t.Errorf("error message leaks secret material")
 	}
 }
+
+func TestParseURL_EmptyCloudSQLHostInstanceFails(t *testing.T) {
+	if _, err := ParseURL("postgres://u:p@/db?host=/cloudsql/"); err == nil {
+		t.Fatal("ParseURL: expected error for host=/cloudsql/ with no instance")
+	}
+}
