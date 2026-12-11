@@ -6,6 +6,11 @@
 //     connection name instead of a host:
 //     postgres://user:<url-encoded password>@/dbname?instance=project:region:instance&ip_type=PRIVATE
 //     ip_type is PRIVATE (the default when absent) or PUBLIC.
+//   - Cloud SQL via the legacy socket-style host parameter, as documented in
+//     infra/terraform/GCP_SETUP.md:
+//     postgres://user:pass@/dbname?host=/cloudsql/project:region:instance
+//     When ip_type is absent here the connector dials the PUBLIC IP; an
+//     explicit ip_type=PRIVATE or ip_type=PUBLIC is honoured.
 //   - A direct connection to an ordinary host (local PostgreSQL, CI test
 //     containers): postgres://user:pass@localhost:5432/dbname
 //
@@ -77,6 +82,7 @@ func ParseURL(raw string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	ipTypeExplicit := strings.TrimSpace(q.Get(paramIPType)) != ""
 
 	cfg := Config{IPType: ipType}
 	if q.Has(paramInstance) {
@@ -92,6 +98,10 @@ func ParseURL(raw string) (Config, error) {
 			cfg.Instance = strings.TrimSpace(strings.TrimPrefix(host, "/cloudsql/"))
 			if cfg.Instance == "" {
 				return Config{}, errors.New("db: DATABASE_URL has an empty Cloud SQL instance in the host parameter")
+			}
+			// Host-derived instances default to PUBLIC unless ip_type says otherwise.
+			if !ipTypeExplicit {
+				cfg.IPType = IPTypePublic
 			}
 		}
 	}
