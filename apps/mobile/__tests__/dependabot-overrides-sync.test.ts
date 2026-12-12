@@ -233,4 +233,13 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
       expect(versions.filter((v) => !semverGte(v, patched))).toEqual([]);
     });
   }
+
+  // css-what is overridden with a version-scoped key ('css-what@<8.1.0'), which
+  // parseOverrideFloor does not read, so only the lockfile resolution is checked.
+  // GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (issue #711)
+  it('css-what lockfile resolves only versions at or above 8.1.0', () => {
+    const versions = parseLockfileVersions('css-what');
+    expect(versions.length).toBeGreaterThan(0);
+    expect(versions.filter((v) => !semverGte(v, '8.1.0'))).toEqual([]);
+  });
 });
