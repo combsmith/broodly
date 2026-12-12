@@ -231,3 +231,17 @@ func TestParseURL_HostQueryParameterExplicitPrivateOverridesPublicDefault(t *tes
 		t.Errorf("IPType = %q, want %q", cfg.IPType, IPTypePrivate)
 	}
 }
+
+func TestParseURL_TrimsSurroundingWhitespace(t *testing.T) {
+	// Secrets created with a bash here-string carry a trailing newline.
+	cfg, err := ParseURL("  postgres://broodly-app:s3cret@db.internal:5432/broodly\n")
+	if err != nil {
+		t.Fatalf("ParseURL: unexpected error: %v", err)
+	}
+	if cfg.UsesConnector() {
+		t.Error("UsesConnector() = true, want false")
+	}
+	if strings.ContainsAny(cfg.DSN, "\n ") {
+		t.Errorf("DSN contains whitespace: %q", cfg.DSN)
+	}
+}

@@ -60,7 +60,8 @@ func (c Config) UsesConnector() bool {
 // ParseURL parses a DATABASE_URL. Returned errors are safe to log: they never
 // include the password or the URL itself.
 func ParseURL(raw string) (Config, error) {
-	if strings.TrimSpace(raw) == "" {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
 		return Config{}, errors.New("db: DATABASE_URL is empty")
 	}
 
