@@ -110,7 +110,10 @@ func ParseURL(raw string) (Config, error) {
 
 	q.Del(paramInstance)
 	q.Del(paramIPType)
-	u.RawQuery = q.Encode()
+	// url.Values.Encode writes spaces as "+", which pgx reads as a literal
+	// plus sign. A literal "+" is already encoded as %2B, so every "+" left
+	// in the output stands for a space.
+	u.RawQuery = strings.ReplaceAll(q.Encode(), "+", "%20")
 	cfg.DSN = u.String()
 	return cfg, nil
 }

@@ -245,3 +245,48 @@ func TestParseURL_TrimsSurroundingWhitespace(t *testing.T) {
 		t.Errorf("DSN contains whitespace: %q", cfg.DSN)
 	}
 }
+
+func TestParseURL_QueryValuesRoundTrip(t *testing.T) {
+	cases := map[string]struct {
+		query string
+		check func(t *testing.T, pc *pgxpool.Config)
+	}{
+		"password with space": {
+			query: "password=a%20b",
+			check: func(t *testing.T, pc *pgxpool.Config) {
+				if got := pc.ConnConfig.Password; got != "a b" {
+					t.Errorf("password = %q, want %q", got, "a b")
+				}
+			},
+		},
+		"password with literal plus": {
+			query: "password=a%2Bb",
+			check: func(t *testing.T, pc *pgxpool.Config) {
+				if got := pc.ConnConfig.Password; got != "a+b" {
+					t.Errorf("password = %q, want %q", got, "a+b")
+				}
+			},
+		},
+		"options with space": {
+			query: "options=-c%20statement_timeout%3D5000",
+			check: func(t *testing.T, pc *pgxpool.Config) {
+				if got := pc.ConnConfig.RuntimeParams["options"]; got != "-c statement_timeout=5000" {
+					t.Errorf("options = %q, want %q", got, "-c statement_timeout=5000")
+				}
+			},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			cfg, err := ParseURL("postgres://u@localhost/db?instance=" + testInstance + "&" + tc.query)
+			if err != nil {
+				t.Fatalf("ParseURL: unexpected error: %v", err)
+			}
+			pc, err := pgxpool.ParseConfig(cfg.DSN)
+			if err != nil {
+				t.Fatalf("pgxpool.ParseConfig(DSN): %v", err)
+			}
+			tc.check(t, pc)
+		})
+	}
+}
