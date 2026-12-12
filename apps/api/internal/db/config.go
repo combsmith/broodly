@@ -74,7 +74,9 @@ func ParseURL(raw string) (Config, error) {
 		return Config{}, errors.New(`db: DATABASE_URL must use the "postgres" or "postgresql" scheme`)
 	}
 
-	q, err := url.ParseQuery(u.RawQuery)
+	// pgx keeps a raw "+" literal, but url.ParseQuery would turn it into a
+	// space. Escape it first so the value survives the re-encoding below.
+	q, err := url.ParseQuery(strings.ReplaceAll(u.RawQuery, "+", "%2B"))
 	if err != nil {
 		return Config{}, errors.New("db: DATABASE_URL has a malformed query string")
 	}

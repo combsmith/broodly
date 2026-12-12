@@ -267,6 +267,14 @@ func TestParseURL_QueryValuesRoundTrip(t *testing.T) {
 				}
 			},
 		},
+		"password with raw plus": {
+			query: "password=a+b",
+			check: func(t *testing.T, pc *pgxpool.Config) {
+				if got := pc.ConnConfig.Password; got != "a+b" {
+					t.Errorf("password = %q, want %q", got, "a+b")
+				}
+			},
+		},
 		"options with space": {
 			query: "options=-c%20statement_timeout%3D5000",
 			check: func(t *testing.T, pc *pgxpool.Config) {
