@@ -108,10 +108,10 @@ gh secret set GCP_SERVICE_ACCOUNT --repo combsmith/broodly --body "broodly-ci@br
 
 ## 4. Firebase Console (Manual)
 
-These Firebase settings must be configured manually in the [Firebase Console](https://console.firebase.google.com/project/broodly-491920):
+Firebase is not yet managed by Terraform: there is no Firebase module, and Terraform does not output any Firebase values. Configure these settings manually in the [Firebase Console](https://console.firebase.google.com/project/broodly-491920):
 
 1. **Authentication Providers** — Enable Google Sign-In and Apple Sign-In under Authentication > Sign-in method
-2. **Web App Registration** — Register a web app to get the `apiKey`, `authDomain`, etc. (Terraform outputs these if using the Firebase module)
+2. **Web App Registration** — Register a web app to get the `apiKey`, `authDomain`, etc. Copy them from the Firebase Console (Project settings > Your apps)
 3. **Auth Emulator** — No console config needed; runs locally via `firebase emulators:start --only auth`
 
 ## 5. Cloud SQL (Database)
