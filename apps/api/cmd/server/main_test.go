@@ -117,8 +117,9 @@ func TestOpenDatabase_InstanceURLWithConnector(t *testing.T) {
 	if pool != nil {
 		pool.Close()
 	}
-	// An error is expected when Cloud SQL credentials are not available.
-	_ = err
+	if err == nil {
+		t.Error("openDatabase: expected error when Cloud SQL credentials are not available")
+	}
 }
 
 func TestPingDatabase_WithValidContextCancellation(t *testing.T) {
