@@ -21,8 +21,9 @@ overrides:
   # loads it through require(esm) on Node >= 20.19, and Metro transpiles it.
   # Jest needs css-what in apps/mobile transformIgnorePatterns. The test in
   # apps/mobile/__tests__/svg-css-selectors.test.tsx guards that runtime path.
-  # Scoped to vulnerable versions only (not a parent>child selector) so the
-  # key stays a package name for dependabot-overrides-sync.test.ts.
+  # Scoped to vulnerable versions only (not a parent>child selector); the
+  # matching Dependabot ignore in .github/dependabot.yml is bounded to
+  # "< 8.1.0" so updates at or above 8.1.0 stay eligible.
   # Drop once react-native-svg depends on css-select >= 7 (css-what ^8).
   'css-what@<8.1.0': ^8.1.0
   form-data: '>=4.0.6'
