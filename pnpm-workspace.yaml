@@ -12,6 +12,20 @@ overrides:
   browserslist: '>=4.28.7'
   compression: '>=1.8.2'
   'cross-spawn@>=7.0.0 <7.1.2': '>=7.1.2 <8'
+  # css-what < 8.1.0: GHSA-4x64-245j-54h4 (CSS injection via re-emitted
+  # structural delimiters), GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff
+  # (call-stack exhaustion on deeply nested selectors), all Moderate. The only
+  # consumer is css-select 5.x (via react-native-svg), which pins css-what ^6.
+  # css-select 5 uses only parse(), SelectorType and AttributeAction, which
+  # css-what 8 keeps unchanged. css-what 8 is ESM-only: css-select's CJS build
+  # loads it through require(esm) on Node >= 20.19, and Metro transpiles it.
+  # Jest needs css-what in apps/mobile transformIgnorePatterns. The test in
+  # apps/mobile/__tests__/svg-css-selectors.test.tsx guards that runtime path.
+  # Scoped to vulnerable versions only (not a parent>child selector); the
+  # matching Dependabot ignore in .github/dependabot.yml is bounded to
+  # "< 8.1.0" so updates at or above 8.1.0 stay eligible.
+  # Drop once react-native-svg depends on css-select >= 7 (css-what ^8).
+  'css-what@<8.1.0': ^8.1.0
   form-data: '>=4.0.6'
   'glob@>=9.0.0 <=14.0.5': '>=14.0.8'
   handlebars: '>=4.7.10'
