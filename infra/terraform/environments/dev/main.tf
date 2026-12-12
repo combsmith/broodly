@@ -196,16 +196,6 @@ module "pubsub" {
   environment = var.environment
 }
 
-# Firebase module disabled — manual configuration in Firebase Console.
-# See infra/terraform/GCP_SETUP.md section "Firebase Console (Manual)".
-# module "firebase" {
-#   source = "../../modules/firebase"
-#
-#   project_id   = var.project_id
-#   environment  = var.environment
-#   display_name = "Broodly Web"
-# }
-
 module "cloud_run" {
   source = "../../modules/cloud-run"
 
