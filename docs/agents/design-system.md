@@ -165,7 +165,7 @@ IMPORTANT: Distinguish actionable cards from informational cards:
 
 ## Button Hierarchy (Gluestack tva)
 
-- **Primary:** `<Button action="primary" variant="solid" size="xl">` — single most important action per viewport section (Start Inspection, Start Today's Plan)
+- **Primary:** `<Button action="primary" variant="solid" size="xl">` — single most important action per viewport section (Start Inspection, Start Today's Plan). IMPORTANT: the default `ButtonText` on solid primary is white (`text-typography-0`) on primary-500 (#D4880F), about 2.7:1 — below WCAG AA. Override with a dark label (e.g. `<ButtonText className="text-typography-950">`) and verify the pairing reaches 4.5:1 before shipping.
 - **Secondary:** `<Button action="primary" variant="outline">` — supportive options (View My Apiaries, Show Details)
 - **Tertiary:** `<Button action="secondary" variant="link">` — low-risk utility (Ignore, Not now, Collapse)
 - **Positive:** `<Button action="positive" variant="solid">` — confirmations (Did It, Confirm)
