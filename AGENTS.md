@@ -2,8 +2,6 @@
 
 ## Project Overview
 
-Broodly is a field-first beekeeping decision-support app. Mobile-first on iOS, Android, and web via a single Expo + React Native codebase. Backend is Go (chi + gqlgen) on GCP.
-
 Broodly is a field-first beekeeping decision-support app — a pnpm monorepo with an Expo React Native mobile frontend and a Go backend, helping beekeepers make data-driven hive management decisions.
 
 > **Organization standards:** This repo inherits shared standards from [combsmith/.github/AGENTS.md](https://github.com/combsmith/.github/blob/main/AGENTS.md). The sections below are project-specific.
@@ -53,7 +51,7 @@ If a rule in this file conflicts with the org standards, this file takes precede
 - **Zustand stores** — One store per domain concern (e.g., `useInspectionStore`, `useAuthStore`). Use `immer` middleware for nested state updates. Keep stores thin — server state belongs in TanStack Query, not Zustand.
 - **TanStack Query** — All server data fetching goes through TanStack Query with persistent cache. Use query key factories for consistency. Mutations must invalidate relevant queries on success.
 - **Platform code** — Platform-specific logic goes in `src/platform/`. Use `.ios.ts`, `.android.ts`, `.web.ts` extensions only when platform behavior genuinely diverges. Prefer cross-platform solutions.
-- **Imports** — Use path aliases (`@broodly/ui`, `@/features`, `@/services`) instead of deep relative paths. No barrel files except the explicit `packages/ui/src/index.ts` export.
+- **Imports** — Use workspace package names (`@broodly/ui`) for cross-package imports. Within `apps/mobile`, use relative paths; `@/` aliases are not configured in `tsconfig.json` yet, so add the mapping there before using them. No barrel files except the explicit `packages/ui/src/index.ts` export.
 
 #### Go (API Server)
 
