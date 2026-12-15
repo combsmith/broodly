@@ -5,7 +5,7 @@ import { vars } from 'nativewind';
  * Broodly Design Token Configuration
  *
  * Color values are RGB triplets used with NativeWind vars().
- * Key values per CLAUDE.md design system:
+ * Key values per docs/agents/design-system.md:
  *   primary-500:    #D4880F  (Honey Amber)
  *   secondary-500:  #E8B931  (Pollen Gold)
  *   success-500:    #2D7A3A  (Leaf Green)
