@@ -57,6 +57,9 @@ overrides:
   node-forge: '>=1.4.4'
   postcss: '>=8.5.18'
   postcss-selector-parser: '>=7.1.6'
+  # semver ReDoS (GHSA-rfgr-cjwv-66j6): 6.x < 6.3.2 and 7.x < 7.8.6, Moderate.
+  'semver@>=6.0.0 <6.3.2': '>=6.3.2 <7'
+  'semver@>=7.0.0 <7.8.6': '>=7.8.6 <8'
   shell-quote: '>=1.11.0'
   source-map-js: '>=1.2.2'
   'terser@>=5.0.0 <5.51.3': '>=5.51.4'
