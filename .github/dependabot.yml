@@ -99,6 +99,7 @@ updates:
       - dependency-name: "node-forge"
       - dependency-name: "postcss"
       - dependency-name: "postcss-selector-parser"
+      - dependency-name: "semver"
       - dependency-name: "shell-quote"
       - dependency-name: "source-map-js"
       - dependency-name: "terser"
