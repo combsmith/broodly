@@ -22,10 +22,11 @@ variable "serverless_subnet_cidr" {
     condition = try(
       can(regex("^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}/[0-9]{1,2}$", var.serverless_subnet_cidr)) &&
       can(cidrhost(var.serverless_subnet_cidr, 0)) &&
+      tonumber(split("/", var.serverless_subnet_cidr)[1]) >= 8 &&
       tonumber(split("/", var.serverless_subnet_cidr)[1]) <= 26,
       false
     )
-    error_message = "serverless_subnet_cidr must be a valid IPv4 CIDR of /26 or larger (Direct VPC egress requirement)."
+    error_message = "serverless_subnet_cidr must be a valid IPv4 CIDR with a prefix length between /8 and /26 (Direct VPC egress requirement)."
   }
 }
 
