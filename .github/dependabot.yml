@@ -38,6 +38,17 @@ updates:
       # target (the update attempt that conflicts with the override). Lower
       # candidates (e.g. updates for glob@7.2.3 and minimatch@3.1.5 via
       # test-exclude) stay eligible.
+      #
+      # glob@7.2.3 has no patched release. jest@29, react-native@0.83,
+      # @react-native/codegen, rimraf@2/3 and test-exclude@6 all require
+      # glob ^7. An advisory whose range covers 7.x (e.g. GHSA-c6wh-w8c3-cv3g,
+      # "<= 14.0.5") therefore fails every Dependabot security run with
+      # security_update_not_possible (#699). Do NOT respond by fully ignoring
+      # glob: Dependabot then fails with all_versions_ignored instead. Do NOT
+      # override glob@7 to >= 9 either: test-exclude@6 calls
+      # promisify(require('glob')) and jest@29 calls
+      # require('glob').default.sync, and both break on the glob 9+ API. Triage
+      # and dismiss the alert instead, until jest/react-native drop glob 7.
       - dependency-name: "glob"
         versions:
           - ">= 14.0.8"
