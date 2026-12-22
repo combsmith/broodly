@@ -67,7 +67,7 @@ overrides:
   # Drop once simple-plist (or xcode) depends on plist >= 5.0.1.
   'plist@<5.0.1': ^5.0.1
   postcss: '>=8.5.18'
-  postcss-selector-parser: '>=7.1.6'
+  postcss-selector-parser: '>=7.1.8'
   # parse5 >= 7.0.0 < 8.1.1: GHSA-wp8c-jm64-5g84 (denial of service through
   # incorrect low-surrogate pairing, High). The only consumer is jest-expo's
   # jest-environment-jsdom, used only in test environments. Upgrading to 8.1.1+.
@@ -114,8 +114,22 @@ overrides:
 # patterns under untrusted brace-containing `cwd`/`root` paths.
 # Re-evaluate when: Expo / React Native / Jest drop glob v7 consumers (e.g.
 # test-exclude >= 7.0.1, rimraf >= 4).
+#
+# domutils <= 4.0.2 has CPU/stack-exhaustion advisories on deeply nested or wide
+# documents (2 High, 4 Moderate). Patched only in domutils >= 4.0.3, which is
+# ESM-only ("type": "module") and cannot be loaded by Jest 29 in apps/mobile,
+# so an override breaks the css-select/react-native-svg test path. The only
+# consumer is css-select 5 (via react-native-svg), which parses developer-
+# bundled SVG CSS, never untrusted input.
+# Re-evaluate when: react-native-svg moves to css-select >= 6 / Jest supports it.
 audit:
   ignore:
     - GHSA-vfj7-8cjw-p6xm
     - GHSA-gcqx-w48m-w2h4
     - GHSA-c6wh-w8c3-cv3g
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-qx47-vpjg-465w
+    - GHSA-f3vc-4w2g-4762
+    - GHSA-5pwf-qwq7-cwxj
+    - GHSA-pvqx-4ghw-x6gp
+    - GHSA-67qx-9g9r-35qr
