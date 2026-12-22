@@ -242,4 +242,12 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
     expect(versions.length).toBeGreaterThan(0);
     expect(versions.filter((v) => !semverGte(v, '8.1.0'))).toEqual([]);
   });
+
+  // plist is overridden with a version-scoped key ('plist@<5.0.1'), so only the
+  // lockfile resolution is checked. GHSA-rwwr-mcmf-whxp (issue #734)
+  it('plist lockfile resolves only versions at or above 5.0.1', () => {
+    const versions = parseLockfileVersions('plist');
+    expect(versions.length).toBeGreaterThan(0);
+    expect(versions.filter((v) => !semverGte(v, '5.0.1'))).toEqual([]);
+  });
 });

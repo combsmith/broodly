@@ -97,6 +97,11 @@ updates:
           - ">= 11.0.10"
       - dependency-name: "nanoid"
       - dependency-name: "node-forge"
+      # plist: ignore only the vulnerable range (< 5.0.1) that the pnpm
+      # override replaces, so releases at or above 5.0.1 stay eligible.
+      - dependency-name: "plist"
+        versions:
+          - "< 5.0.1"
       - dependency-name: "postcss"
       - dependency-name: "postcss-selector-parser"
       - dependency-name: "semver"
