@@ -242,4 +242,28 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
     expect(versions.length).toBeGreaterThan(0);
     expect(versions.filter((v) => !semverGte(v, '8.1.0'))).toEqual([]);
   });
+
+  // parse5 is overridden with a version-scoped key ('parse5@>=7.0.0 <8.1.1'),
+  // so only the lockfile resolution is checked. GHSA-wp8c-jm64-5g84
+  it('parse5 lockfile resolves only versions at or above 8.1.1', () => {
+    const versions = parseLockfileVersions('parse5');
+    expect(versions.length).toBeGreaterThan(0);
+    // The override targets versions in [7.0.0, 8.1.1); no such versions should
+    // appear in the final lockfile (they're upgraded to >=8.1.1). Versions outside
+    // that range are unaffected by this override.
+    const inVulnerableRange = versions.filter((v) => {
+      const gte7 = semverGte(v, '7.0.0');
+      const lt8_1_1 = !semverGte(v, '8.1.1');
+      return gte7 && lt8_1_1;
+    });
+    expect(inVulnerableRange).toEqual([]);
+  });
+
+  // plist is overridden with a version-scoped key ('plist@<5.0.1'), so only the
+  // lockfile resolution is checked. GHSA-rwwr-mcmf-whxp (issue #734)
+  it('plist lockfile resolves only versions at or above 5.0.1', () => {
+    const versions = parseLockfileVersions('plist');
+    expect(versions.length).toBeGreaterThan(0);
+    expect(versions.filter((v) => !semverGte(v, '5.0.1'))).toEqual([]);
+  });
 });

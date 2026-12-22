@@ -97,6 +97,17 @@ updates:
           - ">= 11.0.10"
       - dependency-name: "nanoid"
       - dependency-name: "node-forge"
+      # parse5: ignore only the vulnerable range (>= 7.0.0 < 8.1.1) that the
+      # pnpm override replaces. The override targets 8.1.1+. Releases at or
+      # above 8.1.1 stay eligible for updates.
+      - dependency-name: "parse5"
+        versions:
+          - ">= 7.0.0, < 8.1.1"
+      # plist: ignore only the vulnerable range (< 5.0.1) that the pnpm
+      # override replaces, so releases at or above 5.0.1 stay eligible.
+      - dependency-name: "plist"
+        versions:
+          - "< 5.0.1"
       - dependency-name: "postcss"
       - dependency-name: "postcss-selector-parser"
       - dependency-name: "semver"
