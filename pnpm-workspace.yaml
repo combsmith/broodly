@@ -112,7 +112,9 @@ overrides:
 # so an override breaks the css-select/react-native-svg test path. The only
 # consumer is css-select 5 (via react-native-svg), which parses developer-
 # bundled SVG CSS, never untrusted input.
-# Re-evaluate when: react-native-svg moves to css-select >= 6 / Jest supports it.
+# Re-evaluate when: react-native-svg moves to css-select >= 7 (the first release
+# on domutils ^4; css-select 6 still pins domutils ^3.2.2). Remove the ignores
+# only once the lockfile resolves domutils >= 4.1.0 and Jest can load it.
 audit:
   ignore:
     - GHSA-vfj7-8cjw-p6xm
