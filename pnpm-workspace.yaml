@@ -7,7 +7,17 @@ overrides:
   '@humanfs/node': '>=0.16.8'
   '@tootallnate/once@<3.0.1': '>=3.0.1'
   '@ungap/structured-clone@<1.3.1': '>=1.3.1'
-  '@xmldom/xmldom': '>=0.9.12'
+  # @xmldom/xmldom: every advisory affecting the 0.8 line is fixed by 0.8.15
+  # (the lts tag; e.g. GHSA-c7q8-3ch8-vqpv, GHSA-x4fp-j954-r2f4) and every
+  # advisory affecting 0.9 by 0.9.12 (e.g. GHSA-jxjr-3g7g-3944). All consumers,
+  # @expo/plist (every release through 0.11.x) and plist 3.x, declare ^0.8 and
+  # call parseFromString(xml) without a mimeType, which 0.9 rejects, so forcing
+  # 0.9 breaks `expo prebuild` (#744). Keep each line on its patched floor.
+  # Trade-off: an advisory fixed only on 0.9 would leave the 0.8 consumers with
+  # no patched release; revisit then (pnpm patch or an Expo upgrade).
+  # Guarded by apps/mobile/__tests__/expo-plist-xmldom.test.ts.
+  '@xmldom/xmldom@<0.9.0': '>=0.8.15 <0.9.0'
+  '@xmldom/xmldom@>=0.9.0': '>=0.9.12'
   brace-expansion: '>=5.1.6'
   browserslist: '>=4.28.7'
   compression: '>=1.8.2'
