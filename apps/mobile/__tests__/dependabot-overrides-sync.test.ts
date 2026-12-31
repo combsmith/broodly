@@ -266,4 +266,18 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
     });
     expect(inVulnerableRange).toEqual([]);
   });
+
+  // @xmldom/xmldom is overridden per release line ('@xmldom/xmldom@<0.9.0' and
+  // '@xmldom/xmldom@>=0.9.0'; issue #744), so only the lockfile resolution is checked.
+  // Every advisory affecting 0.8 is fixed by 0.8.15 (e.g. GHSA-c7q8-3ch8-vqpv,
+  // GHSA-27p8-2357-5qqv, GHSA-x4fp-j954-r2f4) and every advisory affecting 0.9
+  // by 0.9.12 (e.g. GHSA-jxjr-3g7g-3944, GHSA-3px3-54cx-rmw9, GHSA-6mj3-qw4j-hgrw).
+  it('@xmldom/xmldom lockfile resolves only versions at or above its line floor', () => {
+    const versions = parseLockfileVersions('@xmldom/xmldom');
+    expect(versions.length).toBeGreaterThan(0);
+    const unpatched = versions.filter((v) =>
+      semverGte(v, '0.9.0') ? !semverGte(v, '0.9.12') : !semverGte(v, '0.8.15'),
+    );
+    expect(unpatched).toEqual([]);
+  });
 });
