@@ -6,7 +6,7 @@ Field-first beekeeping decision-support app. Mobile-first on iOS, Android, and w
 
 ## Prerequisites
 
-- **Node.js** >= 20.19.4 (LTS). pnpm 11.21.0 requires Node.js >= 22.13 when it uses the system runtime; with Node.js 20, use a standalone pnpm install.
+- **Node.js** ^20.19.4 or >= 22.12.0 (LTS; both run `require(esm)` unflagged, which the plist 5 override needs). pnpm 11.21.0 requires Node.js >= 22.13 when it uses the system runtime; with Node.js 20, use a standalone pnpm install.
 - **pnpm** >= 11.x
 - **Go** >= 1.24
 - **Expo CLI** (`npx expo`)
