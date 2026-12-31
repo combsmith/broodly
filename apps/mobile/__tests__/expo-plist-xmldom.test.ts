@@ -81,8 +81,11 @@ describe('plist (via xcode -> simple-plist) parses plists with the resolved @xml
 
 /** Versions of `dep` that the `snapshots:` entries of pnpm-lock.yaml depend on. */
 function lockedDependencyVersions(dep: string): string[] {
-  const lines: string[] = readFileSync(resolve(REPO_ROOT, 'pnpm-lock.yaml'), 'utf8').split('\n');
+  const lines: string[] = readFileSync(resolve(REPO_ROOT, 'pnpm-lock.yaml'), 'utf8').split(/\r?\n/);
   const start = lines.findIndex((line) => /^snapshots:\s*$/.test(line));
+  if (start === -1) {
+    throw new Error('Could not find "snapshots:" block in pnpm-lock.yaml');
+  }
   const escaped = dep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
   const re = new RegExp(`^ {6}'?${escaped}'?: (\\S+)$`);
   const found = new Set<string>();
