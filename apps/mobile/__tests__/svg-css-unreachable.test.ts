@@ -34,7 +34,7 @@ const TEST_FILE = /\.test\.(?:[cm]?[jt]s|[jt]sx)$/;
 // Matches the public entry point and deep paths into it
 // (react-native-svg/css, react-native-svg/lib/commonjs/css, .../src/css/...).
 const FORBIDDEN =
-  /['"](?:react-native-svg(?:\/(?:lib\/[^'"/]+|src))?\/css|css-select|domutils)(?:\/[^'"]*)?['"]/;
+  /['"`](?:react-native-svg(?:\/(?:lib\/[^'"`/]+|src))?\/css|css-select|domutils)(?:\/[^'"`]*)?['"`]/;
 
 function listSourceFiles(dir: string): string[] {
   const out: string[] = [];
@@ -76,6 +76,27 @@ describe('domutils audit ignores stay unreachable from shipped code', () => {
   it('the lockfile reaches domutils only via react-native-svg -> css-select', () => {
     expect(dependentsOf('domutils')).toEqual(['css-select']);
     expect(dependentsOf('css-select')).toEqual(['react-native-svg']);
+  });
+
+  it.each([
+    "require('domutils')",
+    'require("domutils")',
+    'require(`domutils`)',
+    'import(`domutils`)',
+    "import('css-select')",
+    'import(`css-select`)',
+    'require(`react-native-svg/css`)',
+    "import { SvgCss } from 'react-native-svg/css';",
+  ])('the matcher flags %s', (snippet) => {
+    expect(FORBIDDEN.test(snippet)).toBe(true);
+  });
+
+  it.each([
+    "require('react-native-svg')",
+    'require(`react-native-svg`)',
+    'require(`domutils${x}`)',
+  ])('the matcher ignores %s', (snippet) => {
+    expect(FORBIDDEN.test(snippet)).toBe(false);
   });
 
   it('no non-test source imports react-native-svg/css, css-select or domutils', () => {
