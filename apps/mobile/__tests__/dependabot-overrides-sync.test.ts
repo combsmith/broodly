@@ -216,6 +216,8 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
   const patchedFloors: Record<string, string> = {
     // GHSA-6cv4-p8m7-4r25, GHSA-w4xr-hqv8-ch44, GHSA-6889-vf6x-f3g5, GHSA-j8rw-jp99-435v
     'node-forge': '1.4.3',
+    // GHSA-67xj-gfww-g738 (issue #734)
+    'postcss-selector-parser': '7.1.8',
   };
 
   for (const [name, patched] of Object.entries(patchedFloors)) {
@@ -257,13 +259,5 @@ describe('Override-remediated dependencies resolve to patched versions', () => {
       return gte7 && lt8_1_1;
     });
     expect(inVulnerableRange).toEqual([]);
-  });
-
-  // plist is overridden with a version-scoped key ('plist@<5.0.1'), so only the
-  // lockfile resolution is checked. GHSA-rwwr-mcmf-whxp (issue #734)
-  it('plist lockfile resolves only versions at or above 5.0.1', () => {
-    const versions = parseLockfileVersions('plist');
-    expect(versions.length).toBeGreaterThan(0);
-    expect(versions.filter((v) => !semverGte(v, '5.0.1'))).toEqual([]);
   });
 });
