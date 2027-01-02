@@ -125,6 +125,8 @@ gcloud secrets versions add db-connection-string \
   --data-file=- <<< "postgres://broodly:PASSWORD@/broodly?host=/cloudsql/broodly-491920:us-central1:broodly-db-dev"
 ```
 
+The API dials the instance's **public** IP by default for `host=/cloudsql/...` URLs. Append `&ip_type=PRIVATE` to use the private (VPC) IP instead; `&ip_type=PUBLIC` makes the default explicit. (URLs using `?instance=...` default to `PRIVATE`.)
+
 ## Reference
 
 | Resource | Value |
